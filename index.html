@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORKLYK Probation Gantt Chart — Ansh Jindal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom subtle striped pattern for Ongoing / Parallel tracks */
+    .bg-striped-slate {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.25),
+        rgba(255, 255, 255, 0.25) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Custom scrollbar for horizontal Gantt timeline on smaller screens */
+    .gantt-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .gantt-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .gantt-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .gantt-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Floating tooltip animation */
+    #tooltip {
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      pointer-events: none;
+    }
+
+    /* Print / Screenshot friendliness */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .gantt-scroll {
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Header Section -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-2.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+            Probation Execution Timeline
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            WORKLYK <span class="text-slate-400 font-light mx-1">|</span> Probation Gantt Chart
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            <span class="font-semibold text-slate-700">Ansh Jindal</span> · Tech & Operations Fresher · September 16, 2026 – December 19, 2026
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="resetFiltersBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Reset Filters
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Period</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">~14 Wks</p>
+          <p class="text-xs text-slate-500 mt-1">Sep 16 – Dec 19, 2026</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-100 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Months Covered</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">4 Months</p>
+          <p class="text-xs text-slate-500 mt-1">Sep · Oct · Nov · Dec</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Focused Workstreams</p>
+          <p id="kpiFocusedCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">31</p>
+          <p class="text-xs text-slate-500 mt-1">Discrete builds & syncs</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-teal-50 text-teal-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ongoing Parallel Tracks</p>
+          <p id="kpiOngoingCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">3</p>
+          <p class="text-xs text-slate-500 mt-1">Continuous execution</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Legend Card -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-6 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Category Filters -->
+        <div class="flex flex-col gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter by Category / Competency</span>
+          <div id="categoryFilters" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Month Filters -->
+        <div class="flex flex-col gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter by Month</span>
+          <div id="monthFilters" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Bar Type Legend -->
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+          <span class="font-semibold text-slate-400 uppercase tracking-wider text-[11px]">Bar Types:</span>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-6 h-3 rounded-full bg-indigo-600 shadow-sm"></span>
+            <span>Focused Sprint / Sync</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-8 h-3 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400 shadow-sm"></span>
+            <span>Multi-day Build (&gt;2d)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-8 h-3 rounded-full bg-amber-500/80 border border-dashed border-amber-700 bg-striped-slate"></span>
+            <span>Ongoing / Parallel Track</span>
+          </div>
+        </div>
+
+        <!-- Visible Task Count Badge -->
+        <div id="visibleCountBadge" class="text-xs font-medium text-slate-500">
+          Showing <span class="font-bold text-slate-800">34</span> of 34 tasks
+        </div>
+      </div>
+    </section>
+
+    <!-- Gantt Chart Card -->
+    <main class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto gantt-scroll">
+        <div class="min-w-[1140px]">
+
+          <!-- Month Group Header Row -->
+          <div class="grid grid-cols-[340px_1fr] border-b border-slate-200 bg-slate-50/80 sticky top-0 z-20">
+            <div class="px-5 py-3 flex items-end justify-between border-r border-slate-200">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Workstream / Task</span>
+              <span class="text-[11px] font-medium text-slate-400">Time Taken</span>
+            </div>
+            <div class="grid grid-cols-13 text-center" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+              <!-- Sep: 2 cols -->
+              <div class="col-span-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 border-r border-slate-200 bg-slate-100/70">
+                September 2026
+              </div>
+              <!-- Oct: 4 cols -->
+              <div class="col-span-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 border-r border-slate-200 bg-slate-50">
+                October 2026
+              </div>
+              <!-- Nov: 4 cols -->
+              <div class="col-span-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 border-r border-slate-200 bg-slate-100/70">
+                November 2026
+              </div>
+              <!-- Dec: 3 cols -->
+              <div class="col-span-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 bg-slate-50">
+                December 2026
+              </div>
+            </div>
+          </div>
+
+          <!-- Week Sub-Header Row -->
+          <div class="grid grid-cols-[340px_1fr] border-b border-slate-200 bg-white sticky top-[33px] z-20">
+            <div class="px-5 py-2 border-r border-slate-200 flex items-center gap-2 text-[11px] text-slate-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+              <span>Hover any bar for full task details</span>
+            </div>
+            <div id="weekHeaders" class="grid text-center" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Gantt Rows Container -->
+          <div id="ganttBody" class="divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400 px-1">
+      <p>WORKLYK Probation Review · Prepared for Ansh Jindal (Sept 16 – Dec 19, 2026)</p>
+      <p>Note: Weekly columns map approximate task execution windows across the 13 active probation weeks.</p>
+    </footer>
+
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="tooltip" class="fixed z-50 opacity-0 scale-95 bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-700 p-3.5 w-72">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <span id="ttCategoryBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"></span>
+      <span id="ttTypeBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700"></span>
+    </div>
+    <p id="ttTitle" class="text-sm font-bold leading-snug text-white mb-2"></p>
+    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+      <div>
+        <span class="text-slate-400 block">Month / Window</span>
+        <span id="ttWindow" class="font-semibold text-slate-200"></span>
+      </div>
+      <div>
+        <span class="text-slate-400 block">Time Taken</span>
+        <span id="ttDuration" class="font-semibold text-emerald-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Timeline columns (13 active weeks from Sep 16 to Dec 19, 2026)
+    const WEEKS = [
+      { id: 0, label: 'W3', sub: 'Sep 16', month: 'Sep' },
+      { id: 1, label: 'W4', sub: 'Sep 23', month: 'Sep' },
+      { id: 2, label: 'W1', sub: 'Oct 1',  month: 'Oct' },
+      { id: 3, label: 'W2', sub: 'Oct 8',  month: 'Oct' },
+      { id: 4, label: 'W3', sub: 'Oct 15', month: 'Oct' },
+      { id: 5, label: 'W4', sub: 'Oct 22', month: 'Oct' },
+      { id: 6, label: 'W1', sub: 'Nov 1',  month: 'Nov' },
+      { id: 7, label: 'W2', sub: 'Nov 8',  month: 'Nov' },
+      { id: 8, label: 'W3', sub: 'Nov 15', month: 'Nov' },
+      { id: 9, label: 'W4', sub: 'Nov 22', month: 'Nov' },
+      { id: 10, label: 'W1', sub: 'Dec 1', month: 'Dec' },
+      { id: 11, label: 'W2', sub: 'Dec 8', month: 'Dec' },
+      { id: 12, label: 'W3', sub: 'Dec 15', month: 'Dec' }
+    ];
+
+    // Category Color System (Tailwind-safe explicit classes)
+    const CATEGORY_META = {
+      'IT & Infra': {
+        dot: 'bg-indigo-500',
+        pill: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        solidBar: 'bg-indigo-600 hover:bg-indigo-700',
+        gradientBar: 'bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-400 hover:brightness-105',
+        ongoingBar: 'bg-indigo-500/75 border border-dashed border-indigo-800 bg-striped-slate',
+        activeBtn: 'bg-indigo-600 text-white border-indigo-600 shadow-sm',
+        tooltipBadge: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+      },
+      'E-Com & Shopify': {
+        dot: 'bg-teal-500',
+        pill: 'bg-teal-50 text-teal-700 border-teal-200',
+        solidBar: 'bg-teal-600 hover:bg-teal-700',
+        gradientBar: 'bg-gradient-to-r from-teal-700 via-teal-600 to-teal-400 hover:brightness-105',
+        ongoingBar: 'bg-teal-500/75 border border-dashed border-teal-800 bg-striped-slate',
+        activeBtn: 'bg-teal-600 text-white border-teal-600 shadow-sm',
+        tooltipBadge: 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
+      },
+      'Vendor & Ops': {
+        dot: 'bg-amber-500',
+        pill: 'bg-amber-50 text-amber-800 border-amber-200',
+        solidBar: 'bg-amber-500 hover:bg-amber-600',
+        gradientBar: 'bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400 hover:brightness-105',
+        ongoingBar: 'bg-amber-500/80 border border-dashed border-amber-800 bg-striped-slate',
+        activeBtn: 'bg-amber-500 text-white border-amber-500 shadow-sm',
+        tooltipBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+      },
+      'Research & Strategy': {
+        dot: 'bg-sky-500',
+        pill: 'bg-sky-50 text-sky-700 border-sky-200',
+        solidBar: 'bg-sky-600 hover:bg-sky-700',
+        gradientBar: 'bg-gradient-to-r from-sky-700 via-sky-600 to-sky-400 hover:brightness-105',
+        ongoingBar: 'bg-sky-500/75 border border-dashed border-sky-800 bg-striped-slate',
+        activeBtn: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+        tooltipBadge: 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+      },
+      'Website & UX': {
+        dot: 'bg-rose-500',
+        pill: 'bg-rose-50 text-rose-700 border-rose-200',
+        solidBar: 'bg-rose-600 hover:bg-rose-700',
+        gradientBar: 'bg-gradient-to-r from-rose-700 via-rose-600 to-rose-400 hover:brightness-105',
+        ongoingBar: 'bg-rose-500/80 border border-dashed border-rose-800 bg-striped-slate',
+        activeBtn: 'bg-rose-600 text-white border-rose-600 shadow-sm',
+        tooltipBadge: 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+      }
+    };
+
+    const CATEGORIES = ['All', 'IT & Infra', 'E-Com & Shopify', 'Vendor & Ops', 'Research & Strategy', 'Website & UX'];
+    const MONTHS = ['All Months', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // Exact Task Data (34 workstreams)
+    // startCol & endCol are 0-indexed inclusive across the 13 week columns
+    const TASKS = [
+      // SEPTEMBER 2026 (Sep W3 - Sep W4)
+      { id: 1,  month: 'Sep', title: 'Office Desktop & Printer Research/Procurement (Nehru Place)', category: 'IT & Infra', window: 'Sep W3–W4', startCol: 0, endCol: 1, type: 'Focused', duration: 'Focused', style: 'solid' },
+      { id: 2,  month: 'Sep', title: 'Google Workspace Setup & GoDaddy DNS/TXT Config', category: 'IT & Infra', window: 'Sep W3 (Sep 19)', startCol: 0, endCol: 0, type: 'Focused', duration: 'Focused', style: 'solid' },
+      { id: 3,  month: 'Sep', title: 'Desktop Assembly & Office Setup', category: 'IT & Infra', window: 'Sep W4 (Sep 22)', startCol: 1, endCol: 1, type: 'Focused', duration: 'Focused', style: 'solid' },
+      { id: 4,  month: 'Sep', title: 'Shopify, Logistics, Magento & Amazon Selling Studies', category: 'Research & Strategy', window: 'Sep W3–W4', startCol: 0, endCol: 1, type: 'Focused', duration: '~2 days', style: 'gradient' },
+      { id: 5,  month: 'Sep', title: 'Jewelry Descriptions & Competitor Research', category: 'Research & Strategy', window: 'Sep W4', startCol: 1, endCol: 1, type: 'Focused', duration: '1 day', style: 'solid' },
+
+      // OCTOBER 2026 (Oct W1 - Oct W4)
+      { id: 6,  month: 'Oct', title: 'Office Infrastructure Setup (Airtel Fiber)', category: 'IT & Infra', window: 'Oct W1', startCol: 2, endCol: 2, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 7,  month: 'Oct', title: 'Myntra Onboarding Guides', category: 'E-Com & Shopify', window: 'Oct W1', startCol: 2, endCol: 2, type: 'Focused', duration: '~1 day', style: 'solid' },
+      { id: 8,  month: 'Oct', title: 'AI-Assisted Product Photoshoots (Google Flow & Claude)', category: 'Website & UX', window: 'Oct W1–W2', startCol: 2, endCol: 3, type: 'Focused', duration: '~9–10 days', style: 'gradient' },
+      { id: 9,  month: 'Oct', title: 'Global Fashion Brand Research', category: 'Research & Strategy', window: 'Oct W2', startCol: 3, endCol: 3, type: 'Focused', duration: '~2 days', style: 'solid' },
+      { id: 10, month: 'Oct', title: 'Logistics Strategy', category: 'Vendor & Ops', window: 'Oct W3', startCol: 4, endCol: 4, type: 'Focused', duration: '1 day', style: 'solid' },
+      { id: 11, month: 'Oct', title: 'Email Architecture', category: 'IT & Infra', window: 'Oct W3', startCol: 4, endCol: 4, type: 'Focused', duration: '1 day', style: 'solid' },
+      { id: 12, month: 'Oct', title: 'Pre-Launch Checklist', category: 'Vendor & Ops', window: 'Oct W3', startCol: 4, endCol: 4, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 13, month: 'Oct', title: 'Vendor Evaluation (Unicommerce, OMS & Payment Gateways)', category: 'Vendor & Ops', window: 'Oct W3–W4', startCol: 4, endCol: 5, type: 'Focused', duration: '>1 wk (~7–10d)', style: 'gradient' },
+
+      // NOVEMBER 2026 (Nov W1 - Nov W4)
+      { id: 14, month: 'Nov', title: 'Ongoing Vendor Coordination & Follow-ups (IMS/OMS & PG)', category: 'Vendor & Ops', window: 'Nov W1–W4', startCol: 6, endCol: 9, type: 'Ongoing', duration: 'All Month', style: 'ongoing' },
+      { id: 15, month: 'Nov', title: 'Deliverables Tracker Execution & Updates', category: 'Vendor & Ops', window: 'Nov W1–W4', startCol: 6, endCol: 9, type: 'Ongoing', duration: 'All Month', style: 'ongoing' },
+      { id: 16, month: 'Nov', title: 'Website Dev Coordination (Mohit Sir & Gyan Sir)', category: 'Website & UX', window: 'Nov W1', startCol: 6, endCol: 6, type: 'Sync', duration: '1–2 hours', style: 'solid' },
+      { id: 17, month: 'Nov', title: 'Website Benchmark Study (16 Fashion Brands)', category: 'Research & Strategy', window: 'Nov W1', startCol: 6, endCol: 6, type: 'Focused', duration: '2 days', style: 'solid' },
+      { id: 18, month: 'Nov', title: 'Tech Architecture Design & Tracking', category: 'IT & Infra', window: 'Nov W2', startCol: 7, endCol: 7, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 19, month: 'Nov', title: 'Tech Budget Plan & Cost Evaluation', category: 'Research & Strategy', window: 'Nov W2', startCol: 7, endCol: 7, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 20, month: 'Nov', title: 'First Technical Alignment Meeting (Mohit Sir)', category: 'Website & UX', window: 'Nov W2', startCol: 7, endCol: 7, type: 'Sync', duration: '2 hours', style: 'solid' },
+      { id: 21, month: 'Nov', title: 'End-to-End Website Flow, Homepage UX & Mood Board', category: 'Website & UX', window: 'Nov W2', startCol: 7, endCol: 7, type: 'Focused', duration: '1 day', style: 'solid' },
+      { id: 22, month: 'Nov', title: 'Website Legal Policies Drafting & CA Review', category: 'Vendor & Ops', window: 'Nov W2', startCol: 7, endCol: 7, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 23, month: 'Nov', title: 'Warehouse Operational Layout & Surveillance Plan', category: 'Vendor & Ops', window: 'Nov W3', startCol: 8, endCol: 8, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 24, month: 'Nov', title: 'Manual Operations Guide / SOP', category: 'Vendor & Ops', window: 'Nov W3', startCol: 8, endCol: 8, type: 'Focused', duration: '2 hours', style: 'solid' },
+      { id: 25, month: 'Nov', title: 'UI/UX Presentations & Sample Website Pages', category: 'Website & UX', window: 'Nov W3', startCol: 8, endCol: 8, type: 'Focused', duration: '2 days', style: 'solid' },
+      { id: 26, month: 'Nov', title: 'SEO Keyword Research Document', category: 'Research & Strategy', window: 'Nov W3', startCol: 8, endCol: 8, type: 'Focused', duration: '1 day', style: 'solid' },
+      { id: 27, month: 'Nov', title: 'CRM Study & Evaluation', category: 'E-Com & Shopify', window: 'Nov W3', startCol: 8, endCol: 8, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 28, month: 'Nov', title: 'Google Business Profile Setup & Verification (WORKLYK & Varsenn)', category: 'E-Com & Shopify', window: 'Nov W4', startCol: 9, endCol: 9, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 29, month: 'Nov', title: 'Bitwarden Password Management Review', category: 'IT & Infra', window: 'Nov W4', startCol: 9, endCol: 9, type: 'Focused', duration: '~0.5 day', style: 'solid' },
+      { id: 30, month: 'Nov', title: 'Shopify Domain Connection & Live Homepage Launch', category: 'E-Com & Shopify', window: 'Nov W4', startCol: 9, endCol: 9, type: 'Focused', duration: '2 days', style: 'solid' },
+
+      // DECEMBER 2026 (Dec W1 - Dec W3)
+      { id: 31, month: 'Dec', title: 'Website Look-and-Feel Updates & Homepage Media', category: 'Website & UX', window: 'Dec W1–W3', startCol: 10, endCol: 12, type: 'Ongoing', duration: 'Daily', style: 'ongoing' },
+      { id: 32, month: 'Dec', title: 'About Us Copy (Drafting + Implementation)', category: 'Website & UX', window: 'Dec W1', startCol: 10, endCol: 10, type: 'Focused', duration: '1 day', style: 'solid' },
+      { id: 33, month: 'Dec', title: 'Developer Meetings (Mohit Sir execution syncs)', category: 'Website & UX', window: 'Dec W1–W2', startCol: 10, endCol: 11, type: 'Sync', duration: '1–2 hours', style: 'gradient' },
+      { id: 34, month: 'Dec', title: 'Product Data Sheets (Excel refining & titles)', category: 'E-Com & Shopify', window: 'Dec W2', startCol: 11, endCol: 11, type: 'Focused', duration: '1–2 days', style: 'solid' }
+    ];
+
+    // State
+    let selectedCategory = 'All';
+    let selectedMonth = 'All Months';
+
+    // DOM Elements
+    const categoryFiltersEl = document.getElementById('categoryFilters');
+    const monthFiltersEl = document.getElementById('monthFilters');
+    const weekHeadersEl = document.getElementById('weekHeaders');
+    const ganttBodyEl = document.getElementById('ganttBody');
+    const visibleCountBadgeEl = document.getElementById('visibleCountBadge');
+    const kpiFocusedCountEl = document.getElementById('kpiFocusedCount');
+    const kpiOngoingCountEl = document.getElementById('kpiOngoingCount');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const tooltip = document.getElementById('tooltip');
+
+    // Render Week Sub-Headers
+    function renderWeekHeaders() {
+      weekHeadersEl.innerHTML = WEEKS.map((w, idx) => {
+        const isMonthEnd = idx === 1 || idx === 5 || idx === 9;
+        return `
+          <div class="py-1.5 ${isMonthEnd ? 'border-r border-slate-200' : 'border-r border-slate-100'} ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}">
+            <div class="text-[11px] font-bold text-slate-700">${w.label}</div>
+            <div class="text-[10px] text-slate-400">${w.sub}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render Filter Buttons
+    function renderFilters() {
+      categoryFiltersEl.innerHTML = CATEGORIES.map(cat => {
+        const isActive = selectedCategory === cat;
+        const meta = CATEGORY_META[cat];
+        let btnClasses = 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        if (isActive) {
+          btnClasses = cat === 'All'
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : meta.activeBtn;
+        }
+        const dotHtml = cat !== 'All'
+          ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-white/90' : meta.dot}"></span>`
+          : '';
+        return `
+          <button data-cat="${cat}" class="cat-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${btnClasses}">
+            ${dotHtml}
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      monthFiltersEl.innerHTML = MONTHS.map(m => {
+        const isActive = selectedMonth === m;
+        const btnClasses = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        return `
+          <button data-month="${m}" class="month-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${btnClasses}">
+            ${m}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderFilters();
+          renderGantt();
+        });
+      });
+
+      document.querySelectorAll('.month-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMonth = btn.dataset.month;
+          renderFilters();
+          renderGantt();
+        });
+      });
+    }
+
+    // Tooltip Handlers
+    function showTooltip(e, task) {
+      const meta = CATEGORY_META[task.category];
+      const ttCategoryBadge = document.getElementById('ttCategoryBadge');
+      ttCategoryBadge.className = `inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${meta.tooltipBadge}`;
+      ttCategoryBadge.textContent = task.category;
+
+      document.getElementById('ttTypeBadge').textContent = task.type;
+      document.getElementById('ttTitle').textContent = task.title;
+      document.getElementById('ttWindow').textContent = task.window;
+      document.getElementById('ttDuration').textContent = task.duration;
+
+      tooltip.classList.remove('opacity-0', 'scale-95');
+      tooltip.classList.add('opacity-100', 'scale-100');
+      positionTooltip(e);
+    }
+
+    function positionTooltip(e) {
+      const pad = 16;
+      const rect = tooltip.getBoundingClientRect();
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+
+      if (left + rect.width > window.innerWidth - 12) {
+        left = e.clientX - rect.width - pad;
+      }
+      if (top + rect.height > window.innerHeight - 12) {
+        top = e.clientY - rect.height - pad;
+      }
+
+      tooltip.style.left = `${Math.max(12, left)}px`;
+      tooltip.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.add('opacity-0', 'scale-95');
+      tooltip.classList.remove('opacity-100', 'scale-100');
+    }
+
+    // Render Gantt Rows
+    function renderGantt() {
+      const filtered = TASKS.filter(t => {
+        const matchCat = selectedCategory === 'All' || t.category === selectedCategory;
+        const matchMonth = selectedMonth === 'All Months' || t.month === selectedMonth;
+        return matchCat && matchMonth;
+      });
+
+      const focusedCount = filtered.filter(t => t.type !== 'Ongoing').length;
+      const ongoingCount = filtered.filter(t => t.type === 'Ongoing').length;
+
+      kpiFocusedCountEl.textContent = focusedCount;
+      kpiOngoingCountEl.textContent = ongoingCount;
+      visibleCountBadgeEl.innerHTML = `Showing <span class="font-bold text-slate-800">${filtered.length}</span> of ${TASKS.length} tasks`;
+
+      if (filtered.length === 0) {
+        ganttBodyEl.innerHTML = `
+          <div class="py-16 text-center">
+            <p class="text-sm font-semibold text-slate-600">No tasks match the selected filters.</p>
+            <p class="text-xs text-slate-400 mt-1">Try resetting filters to view the full probation timeline.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group filtered tasks by Month
+      const monthOrder = ['Sep', 'Oct', 'Nov', 'Dec'];
+      const monthFullNames = {
+        Sep: 'September 2026',
+        Oct: 'October 2026',
+        Nov: 'November 2026',
+        Dec: 'December 2026'
+      };
+
+      let html = '';
+
+      monthOrder.forEach(m => {
+        const mTasks = filtered.filter(t => t.month === m);
+        if (mTasks.length === 0) return;
+
+        // Month Section Divider
+        html += `
+          <div class="grid grid-cols-[340px_1fr] bg-slate-50/90 border-t border-b border-slate-200/80">
+            <div class="px-5 py-1.5 border-r border-slate-200 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">${monthFullNames[m]}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">${mTasks.length} ${mTasks.length === 1 ? 'task' : 'tasks'}</span>
+            </div>
+            <div class="grid" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+              ${WEEKS.map((_, i) => `<div class="${i === 1 || i === 5 || i === 9 ? 'border-r border-slate-200' : 'border-r border-slate-100/70'}"></div>`).join('')}
+            </div>
+          </div>
+        `;
+
+        // Task Rows
+        mTasks.forEach(task => {
+          const meta = CATEGORY_META[task.category];
+          const span = task.endCol - task.startCol + 1;
+          const leftPct = (task.startCol / 13) * 100;
+          const widthPct = (span / 13) * 100;
+
+          let barStyleClass = meta.solidBar;
+          if (task.style === 'gradient') barStyleClass = meta.gradientBar;
+          if (task.style === 'ongoing') barStyleClass = meta.ongoingBar;
+
+          const barLabel = task.type === 'Ongoing' ? 'ONGOING' : (span >= 2 ? task.duration : '');
+
+          html += `
+            <div class="grid grid-cols-[340px_1fr] hover:bg-slate-50/80 transition-colors group">
+              <!-- Task Title Column -->
+              <div class="px-5 py-2.5 border-r border-slate-200 flex items-center justify-between gap-2 min-w-0">
+                <div class="min-w-0 flex items-start gap-2">
+                  <span class="w-2 h-2 rounded-full ${meta.dot} mt-1.5 shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-800 leading-snug truncate" title="${task.title}">${task.title}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${task.category} · ${task.type}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap ${task.type === 'Ongoing' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">
+                  ${task.duration}
+                </span>
+              </div>
+
+              <!-- Timeline Grid & Bar Column -->
+              <div class="relative flex items-center py-2">
+                <!-- Background Vertical Week Gridlines -->
+                <div class="absolute inset-0 grid pointer-events-none" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+                  ${WEEKS.map((_, i) => `<div class="${i === 1 || i === 5 || i === 9 ? 'border-r border-slate-200/90' : 'border-r border-slate-100'} ${i % 2 === 0 ? '' : 'bg-slate-50/30'}"></div>`).join('')}
+                </div>
+
+                <!-- Interactive Gantt Bar -->
+                <div
+                  class="gantt-bar relative z-10 h-6 rounded-full flex items-center justify-center px-2 shadow-sm cursor-pointer transition-all duration-150 hover:scale-[1.02] hover:shadow-md ${barStyleClass}"
+                  style="margin-left: calc(${leftPct}% + 4px); width: calc(${widthPct}% - 8px);"
+                  data-task-id="${task.id}"
+                >
+                  ${barLabel ? `<span class="text-[10px] font-bold tracking-wide text-white truncate drop-shadow-sm">${barLabel}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      ganttBodyEl.innerHTML = html;
+
+      // Bind Tooltip Listeners
+      document.querySelectorAll('.gantt-bar').forEach(bar => {
+        const taskId = Number(bar.dataset.taskId);
+        const task = TASKS.find(t => t.id === taskId);
+        bar.addEventListener('mouseenter', e => showTooltip(e, task));
+        bar.addEventListener('mousemove', e => positionTooltip(e));
+        bar.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    // Reset Filters
+    resetFiltersBtn.addEventListener('click', () => {
+      selectedCategory = 'All';
+      selectedMonth = 'All Months';
+      renderFilters();
+      renderGantt();
+    });
+
+    // Initialize
+    renderWeekHeaders();
+    renderFilters();
+    renderGantt();
+  </script>
+</body>
+</html>
